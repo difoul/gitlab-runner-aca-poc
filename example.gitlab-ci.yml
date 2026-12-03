@@ -1,0 +1,17 @@
+# À copier dans le projet GitLab de test (.gitlab-ci.yml).
+# parallel: 3 => 3 jobs pending => 3 exécutions Container Apps doivent démarrer.
+
+stages: [poc]
+
+aca-on-demand:
+  stage: poc
+  tags: [azure-poc]
+  parallel: 3
+  script:
+    - echo "Job ${CI_NODE_INDEX}/${CI_NODE_TOTAL} exécuté sur $(hostname)"
+    # Hors du répertoire du projet : le cache de tokens az ne doit pas finir dans les artefacts ou le cache CI.
+    - export AZURE_CONFIG_DIR="/tmp/.azure-$CI_JOB_ID"
+    - az login --identity --client-id "$AZURE_CLIENT_ID" --allow-no-subscriptions -o none
+    - az account show --query "{subscription:id, identity:user.name}" -o table
+    - terraform version
+    - sleep 60   # laisse le temps d'observer les exécutions en parallèle

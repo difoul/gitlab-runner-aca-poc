@@ -1,0 +1,30 @@
+# Copiez ce fichier en terraform.tfvars et adaptez les valeurs.
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "francecentral"
+name_prefix     = "poc"
+
+# Environnement Container Apps existant (celui qui joint déjà GitLab)
+container_app_environment_name           = "cae-gitlab-runners"
+container_app_environment_resource_group = "rg-gitlab-runners"
+# workload_profile_name = "Consumption"   # seulement si l'environnement utilise des workload profiles
+
+# ACR existant contenant l'image construite depuis ./image
+acr_name           = "acrgitlabrunners"
+acr_resource_group = "rg-gitlab-runners"
+runner_image       = "gitlab-runner-azure:0.1.0"
+
+# GitLab
+# URL de base, avec le sous-chemin éventuel (ex. "https://serveur.interne/gitlab"), sans /api/v4.
+# Même valeur que l'url des runners permanents.
+gitlab_url        = "https://gitlab.interne.exemple"
+gitlab_project_id = 1234
+runner_tags       = ["azure-poc"]
+# gitlab_cacert_file = "./ca-interne.crt"
+
+# Déclenchement : scaler KEDA "metrics-api" (KEDA n'a pas de scaler GitLab natif)
+max_executions = 5
+
+# Optionnel : rôle de test pour vérifier az login --identity
+# test_role_scope_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-sandbox"
+# test_role_name     = "Reader"

@@ -1,0 +1,22 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+*_override.tf
+
+# Certificats / secrets locaux
+*.pem
+*.key
+.env
+# Métadonnées Windows (fichiers téléchargés)
+*:Zone.Identifier
+
+# Documents internes (non publiés)
+oidc-test/MAIL-SECURITE-FIC.md
