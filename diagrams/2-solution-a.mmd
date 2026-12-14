@@ -1,0 +1,13 @@
+flowchart LR
+    GL["GitLab<br/>(on-prem)"]
+    subgraph azure["Azure"]
+        TRIG["Trigger<br/>watches pending jobs"]
+        C["Container<br/>runs 1 CI job"]
+        MI["Managed identity<br/>of the runner"]
+        TGT[("Application<br/>subscription")]
+    end
+    TRIG -- "1. a job is pending" --> GL
+    TRIG -- "2. start a container" --> C
+    C -- "3. take the job" --> GL
+    MI -. attached .-> C
+    C -- "4. az login --identity" --> TGT

@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph B["Solution B: shared runners, Entra decides"]
+        direction LR
+        PB1["Project app1 · main"] --> RP["Shared runners<br/>(no identity)"]
+        PB2["Project app2 · main"] --> RP
+        RP --> EN{"Entra ID<br/>checks project + branch"}
+        EN --> SB1[("app1 subscription")]
+        EN --> SB2[("app2 subscription")]
+    end
+    subgraph A["Solution A: one runner per application"]
+        direction LR
+        PA1["Project app1"] --> RA1["Runner app1<br/>+ identity app1"] --> SA1[("app1 subscription")]
+        PA2["Project app2"] --> RA2["Runner app2<br/>+ identity app2"] --> SA2[("app2 subscription")]
+    end

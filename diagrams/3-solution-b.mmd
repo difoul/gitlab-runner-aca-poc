@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph private["Private network"]
+        GL["GitLab<br/>signs job tokens"]
+        JOB["CI job<br/>(any runner)"]
+    end
+    subgraph internet["Public"]
+        WEB[("Static website<br/>GitLab public keys")]
+    end
+    subgraph entra["Microsoft Entra ID"]
+        ID["Managed identity<br/>allowed: app1 · main"]
+    end
+    TGT[("Application<br/>subscription")]
+
+    GL -- "0. copy public keys" --> WEB
+    GL -- "1. signed token<br/>project + branch" --> JOB
+    JOB -- "2. exchange token" --> ID
+    ID -- "3. check signature" --> WEB
+    ID -- "4. Azure token<br/>if project + branch match" --> JOB
+    JOB -- "5. deploy" --> TGT

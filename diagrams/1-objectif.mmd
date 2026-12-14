@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph optB["Solution B"]
+        direction LR
+        GB["GitLab signs a token<br/>project + branch"] --> JB["Job"] --> EB["Entra ID checks<br/>project + branch"] --> AZB["Azure"]
+    end
+    subgraph optA["Solution A"]
+        direction LR
+        RA["Runner on Azure<br/>+ managed identity"] --> JA["Job"] --> EA["Azure"]
+    end
+    subgraph before["Today: secret in GitLab"]
+        direction LR
+        VAR["CI/CD variable<br/>client secret"] --> J0["Any job"]
+        J0 --> E0["Azure"]
+        LEAK["Anyone with the secret,<br/>anywhere"] -.-> E0
+    end

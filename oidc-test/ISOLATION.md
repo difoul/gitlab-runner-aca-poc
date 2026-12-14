@@ -105,6 +105,12 @@ Les groupes et projets `apps/*` sont créés par la plateforme, pas par les équ
   **n'isole pas** d'un job malveillant (même utilisateur) : seul le conteneur éphémère le fait.
 - Le token reste valable jusqu'à son expiration (liée au timeout du job) : **timeouts courts**,
   rôles minimaux.
+- **Token du runner** (`glrt-…`) : dans le conteneur du PoC, runner et job partagent le même utilisateur,
+  le job peut donc lire `config.toml`, lancer un second processus runner et **récupérer les jobs
+  d'autres projets avec leur ID token** (pool partagé). Menace interne, mais elle contourne le
+  cloisonnement par `sub`. Protection : jobs sous un autre utilisateur (comme un runner on-prem
+  standard), API runner de GitLab limitée aux sous-réseaux des runners, pool prod *protected*.
+  Détail : `SECURITE-AZURE.md`, L8.
 
 **Racine de confiance :**
 - Quiconque peut écrire dans le site statique (`$web`) peut publier sa clé et forger des tokens pour

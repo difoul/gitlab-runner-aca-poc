@@ -229,7 +229,7 @@ flowchart LR
 | Jobs with extra tags are counted but not picked | "Empty" executions that stop after `wait_timeout` | Normal, small cost |
 | **No privileged containers** in Container Apps | No Docker daemon, no `docker build` in jobs | Use `az acr build` (ACR Tasks) or a rootless builder (to validate) |
 | Consumption profile: max 4 vCPU / 8 GiB per container | Heavy builds limited | Dedicated workload profile if needed |
-| Shell executor: runner token readable in `/tmp/gitlab-runner/config.toml` by the job | A malicious job can steal the runner token and pick jobs of that runner | Container is ephemeral; target: run jobs as a different user |
+| Shell executor: runner and job share the **same user** in the container, so the runner token in `/tmp/gitlab-runner/config.toml` is readable by the job | A malicious job can steal the runner token and pick jobs of that runner (see 9.2). Standard on-premises installs do not have this issue (service as root, jobs as `gitlab-runner`, `config.toml` readable by root only) | Target: run jobs as a different user (`--user` exists for `gitlab-runner run`, to check for `run-single`) |
 
 ---
 
@@ -587,7 +587,7 @@ flowchart LR
 
 ### 9.2 Main risks and protections
 
-Full table (37 items, with evidence level): `oidc-test/SECURITE-AZURE.md`.
+Full table (38 items, with evidence level): `oidc-test/SECURITE-AZURE.md`.
 
 | Risk | Severity | Protection | Applies to |
 |---|---|---|---|
@@ -600,7 +600,7 @@ Full table (37 items, with evidence level): `oidc-test/SECURITE-AZURE.md`.
 | Job on any branch gets the identity | High | A: protected runner. B: FIC only for `main` / release tags | A, B |
 | Another project uses the identity | High | A: runner scoping. B: Entra `sub` check (tested) | A, B |
 | Cached Azure token reused by another job | High | Ephemeral container per job (ACA Jobs), `AZURE_CONFIG_DIR` per job | A, B |
-| Runner token readable by the job (shell executor) | Medium | Ephemeral container; run jobs as another user | A, B |
+| **Runner token stolen by a job** (insider: developer's job or compromised dependency). The job starts a second runner process with the token (in its own container until the timeout, or on a laptop, since GitLab is reachable internally) and picks up jobs meant for that runner. **A:** jobs of the same app/env only. **B with a shared pool:** other projects' jobs **with their signed ID tokens**, hence their Azure identities: bypasses project isolation | Medium (insider only) | Jobs as a separate user (token unreadable, as on-prem); GitLab runner API (`/api/v4/jobs/request`) limited to runner subnets (does not stop case 1); *protected* prod pool; short timeouts; alert on unexpected runner managers | A, B (impact much higher in B) |
 | KEDA with `unsafe_ssl` | Medium | Diagnostic only; public cert or KEDA `tls` mode | A, B |
 | Policy deleted or exempted by a subscription owner | High | Assign at management group, no `policyExemptions` rights for teams | A, B |
 | Pre-existing FICs, attachments, roles not removed by new policies | Medium | Inventories before enabling policies | A, B |
