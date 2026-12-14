@@ -43,6 +43,8 @@ Critères de réussite (voir README §4) :
 | `image/` | Dockerfile (ubuntu 24.04 + gitlab-runner + az CLI + terraform) et `entrypoint.sh` (même séquence que le Job, pour `docker run` local). Le PoC utilise l'image d'entreprise. |
 | `example.gitlab-ci.yml` | Pipeline de test (`parallel: 3`, tags `azure-poc`). |
 | `terraform.tfvars.example` | Modèle de variables. Le vrai `terraform.tfvars` n'est **jamais** commité. |
+| `RESTITUTION.md` | Étude d'architecture **en anglais**, objectif : **aucun secret dans les pipelines** grâce aux identités managées. Les deux options testées (Container Apps Jobs, OIDC avec GitLab privé), les options non explorées (AKS, VMs, Vault…) avec matrices de comparaison, design, mise en place, industrialisation, coûts (prix France Central de décembre 2026), run, sécurité, diagrammes Mermaid. À mettre à jour si les résultats des tests changent. |
+| `RESTITUTION-CONFLUENCE.md` | Version **courte** de la restitution, pour Confluence (anglais) : objectif, solutions A et B (principe, schéma, limites, risques, passage à l'échelle, run, monitoring), comparaison, options non explorées. `RESTITUTION.md` reste la version détaillée. |
 | `oidc-test/README.md` | Guide (portail + CLI) du test de fédération OIDC avec un GitLab non public : VM GitLab CE, site statique, federated credential, pièges rencontrés. Indépendant du Terraform du PoC. |
 | `oidc-test/ISOLATION.md` | Modèle d'isolation cible des identités fédérées et grille de tests (colonne « Résultat »). |
 | `oidc-test/SECURITE-AZURE.md` | Trous de sécurité côté Azure (identités, rôles, FIC, policies, plateforme), protections, policies JSON et tests. Prévaut sur `ISOLATION.md` pour Azure. Policies **non testées**. |
