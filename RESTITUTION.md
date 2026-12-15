@@ -237,8 +237,8 @@ flowchart LR
 
 ### 4.1 Principle
 
-Nothing is attached to the runner: the managed identity **trusts GitLab itself**, through a federated
-credential. The job proves which project and branch it comes from with a token signed by GitLab.
+Jobs still use a user-assigned managed identity, but they do not take it from the compute they run on: the
+identity **trusts GitLab itself**, through federated credentials. The job proves which project and branch it comes from with a token signed by GitLab.
 
 GitLab signs an **ID token** (JWT) for each job. Entra ID exchanges it for an Azure token **if** a
 *federated identity credential* (FIC) on the managed identity matches the token's `iss`, `sub` and `aud`.

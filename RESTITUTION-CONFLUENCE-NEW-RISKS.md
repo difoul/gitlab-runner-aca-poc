@@ -150,9 +150,11 @@ What changes: the runner now runs **in Azure** and carries an **Azure identity**
 
 ### 3.1 In short
 
-Nothing is attached to the runner. GitLab gives each job a **signed token** stating its project and branch.
-Microsoft Entra ID exchanges it for an Azure token **only if** the project and branch match what was declared on
-the managed identity (*federated credential*). To check the signature, Entra needs GitLab's **public keys**:
+Jobs on the runners still use a **user-assigned managed identity** (one per application and environment). What
+changes is **how a job gets it**: instead of taking it from the compute it runs on, the job **proves which GitLab
+project and branch it comes from**. GitLab gives each job a **signed token** stating its project and branch.
+Microsoft Entra ID exchanges it for a token of the identity **only if** they match one of the identity's
+*federated credentials*. To check the signature, Entra needs GitLab's **public keys**:
 they are copied to a **public static website**, so **GitLab itself stays private**.
 
 ### 3.2 How it works
@@ -248,7 +250,7 @@ website.
 flowchart TB
     subgraph B["Solution B: shared runners, Entra decides"]
         direction LR
-        PB1["Project app1 · main"] --> RP["Shared runners<br/>(no identity)"]
+        PB1["Project app1 · main"] --> RP["Shared runners<br/>(identity obtained per job)"]
         PB2["Project app2 · main"] --> RP
         RP --> EN{"Entra ID<br/>checks project + branch"}
         EN --> SB1[("app1 subscription")]
